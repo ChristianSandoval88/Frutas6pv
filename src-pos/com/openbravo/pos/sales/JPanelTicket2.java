@@ -638,7 +638,26 @@ public abstract class JPanelTicket2 extends JPanel implements JPanelView, BeanFa
             if (m_sBarcode.length() > 0) {
                 String sCode = m_sBarcode.toString();
 
-                incProductByCode(sCode);
+                if (sCode.length() == 13 && sCode.startsWith("20")) {
+                    int cod = Integer.parseInt(sCode.substring(1, 7));
+                    String codigo = Integer.toString(cod);
+                    // Los cinco digitos finales representan gramos: 00296 = 0.296 kg.
+                    double mul = Double.parseDouble(sCode.substring(7, 12)) / 1000;
+                    try {
+                        ProductInfoExt oProduct = dlSales.getProductInfoByCode(codigo);
+                        if (oProduct == null) {
+                            Toolkit.getDefaultToolkit().beep();
+                            new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(this);
+                        } else {
+                            addTicketLine(oProduct, mul, oProduct.getPriceSell(), "", "");
+                        }
+                    } catch (BasicException eData) {
+                        stateToZero();
+                        new MessageInf(eData).show(this);
+                    }
+                } else {
+                    incProductByCode(sCode);
+                }
             } else {
                 Toolkit.getDefaultToolkit().beep();
             }

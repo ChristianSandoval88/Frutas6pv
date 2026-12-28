@@ -712,13 +712,16 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                 if (sCode.length() == 13 && sCode.startsWith("20")) {
                     int cod = Integer.parseInt(sCode.substring(1, 7));
                     String codigo = Integer.toString(cod);
-                    //double precio = Double.parseDouble(sCode.substring(7, 12))/100;
-                    double mul = Double.parseDouble(sCode.substring(7, 12)) / 100;
+                    // Los cinco digitos finales representan gramos: 00296 = 0.296 kg.
+                    double mul = Double.parseDouble(sCode.substring(7, 12)) / 1000;
                     try {
                         ProductInfoExt oProduct = dlSales.getProductInfoByCode(codigo);
-                        //mul = precio / oProduct.getPriceSell();
-
-                        addTicketLine(oProduct, mul, oProduct.getPriceSell());
+                        if (oProduct == null) {
+                            Toolkit.getDefaultToolkit().beep();
+                            new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(this);
+                        } else {
+                            addTicketLine(oProduct, mul, oProduct.getPriceSell());
+                        }
                     } catch (BasicException eData) {
                         stateToZero();
                         new MessageInf(eData).show(this);
